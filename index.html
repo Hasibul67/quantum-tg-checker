@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>QuantumTG Checker</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <style>
+        /* The same great CSS from before. No changes needed here. */
+        :root {
+            /* Light Theme */
+            --bg-color: #F3F4F6;
+            --card-bg-color: #FFFFFF;
+            --text-primary: #111827;
+            --text-secondary: #6B7280;
+            --border-color: #E5E7EB;
+            --primary-color: #3B82F6;
+            --success-color: #22C55E;
+        }
+
+        html[data-theme="dark"] {
+            --bg-color: #111827;
+            --card-bg-color: #1F2937;
+            --text-primary: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --border-color: #374151;
+            --primary-color: #60A5FA;
+            --success-color: #4ADE80;
+        }
+
+        /* --- Base & Reset --- */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Main Layout --- */
+        #app-wrapper { padding: 20px 16px; }
+
+        /* --- Views --- */
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* --- Components --- */
+        .card { background: var(--card-bg-color); border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px 0 rgba(0,0,0,0.05); margin-bottom: 20px;}
+        .card-title { font-size: 20px; font-weight: 600; margin: 0; }
+        .button { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; height: 48px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .button.primary { background-color: var(--primary-color); color: white; }
+        .button:disabled { opacity: 0.5; cursor: not-allowed; }
+        textarea { width: 100%; padding: 12px; background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 16px; }
+        
+        /* --- Specific Styles for Pricing View --- */
+        .pricing-header { text-align: center; margin-bottom: 24px; }
+        .pricing-header .icon { font-size: 48px; }
+        .package-list { list-style: none; padding: 0; margin: 0; }
+        .package-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-color); }
+        .package-item:last-child { border-bottom: none; }
+        .package-item .duration { font-weight: 500; }
+        .package-item .price { font-weight: 600; color: var(--primary-color); }
+        .payment-details { list-style: none; padding: 0; font-size: 14px; line-height: 1.6; }
+        .payment-details strong { color: var(--text-secondary); }
+        .payment-details code { background: var(--bg-color); padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+        .footer-note { font-size: 14px; color: var(--text-secondary); text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="app-wrapper">
+        
+        <!--
+        STEP 1: LOADING VIEW (Unchanged)
+        This provides immediate feedback to the user.
+        -->
+        <div id="loading-view" class="view active">
+            <div class="card" style="text-align:center;">
+                <p>Connecting...</p>
+                <div style="width: 24px; height: 24px; border: 3px solid var(--border-color); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 16px auto 0;"></div>
+                <style>@keyframes spin{to{transform: rotate(360deg)}}</style>
+            </div>
+        </div>
+
+        <!--
+        STEP 2: THE NEW "PRICING" VIEW (for new/unpaid users)
+        This is the new addition. It's the first thing an unpaid user sees.
+        It's hidden by default and will be shown by the JavaScript logic.
+        -->
+        <div id="pricing-view" class="view">
+            <div class="pricing-header">
+                <div class="icon">🚀</div>
+                <h1 class="card-title" style="margin-top: 16px;">Welcome to QuantumTG Checker</h1>
+                <p style="color: var(--text-secondary); margin-top: 8px;">Unlock powerful number checking by choosing a plan below.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="font-size: 18px;">Subscription Plans</h2>
+                <ul class="package-list" style="margin-top: 16px;">
+                    <li class="package-item"><span class="duration">1 Day</span> <span class="price">$1 (৳123)</span></li>
+                    <li class="package-item"><span class="duration">3 Days</span> <span class="price">$2 (৳246)</span></li>
+                    <li class="package-item"><span class="duration">7 Days</span> <span class="price">$4 (৳492)</span></li>
+                    <li class="package-item"><span class="duration">30 Days</span> <span class="price">$8 (৳984)</span></li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="font-size: 18px;">How to Pay</h2>
+                 <ul class="payment-details" style="margin-top: 16px;">
+                    <li><strong>Binance Pay ID:</strong> <code>510311493</code></li>
+                    <li><strong>USDT (TRC20):</strong> <code>TKMv5...uh1rDC</code></li>
+                    <li><strong>Bkash (Personal):</strong> <code>0176...8192</code></li>
+                 </ul>
+            </div>
+            
+            <p class="footer-note">After payment, please send a screenshot to the admin for activation.</p>
+            
+            <button id="contact-admin-btn" class="button primary">
+                Contact Admin to Activate
+            </button>
+        </div>
+
+
+        <!--
+        STEP 3: THE "UNLOCKED" DASHBOARD (Unchanged, for paying users)
+        This remains hidden until the user is verified as having access.
+        -->
+        <div id="unlocked-dashboard-view" class="view">
+            <div class="card">
+                <h2 class="card-title">Welcome back, <span id="user-username"></span>!</h2>
+                <p style="color: var(--text-secondary); font-size: 14px;">Your subscription is active until <span id="user-expiry"></span>.</p>
+            </div>
+
+            <div class="card">
+                 <h3 class="card-title">Number Checker</h3>
+                 <textarea rows="5" placeholder="Enter phone numbers..." style="margin-top:16px;"></textarea>
+                 <button class="button primary" style="margin-top:16px;">Start Check</button>
+            </div>
+            
+            <div class="card">
+                <h3 class="card-title">Usage</h3>
+                <p>Checks today: <span id="user-checks-today"></span> / 3000</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!--
+    STEP 4: THE JAVASCRIPT LOGIC (Updated)
+    This is the core of the new flow. It now decides between three states:
+    Loading -> Pricing OR Loading -> Unlocked Dashboard.
+    -->
+    <script>
+        // --- GLOBAL STATE & MOCK DATA ---
+        const state = {
+            tg: null,
+            currentUser: null,
+            ADMIN_USERNAME: "FwRAFI" 
+        };
+
+        // --- MOCK API/BACKEND SIMULATION ---
+        function simulateFetchUserStatus() {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    // Test the UNPAID user flow (shows pricing page)
+                    const userHasPaid = false; 
+                    
+                    // To test the PAID user flow (shows dashboard), change the line above to:
+                    // const userHasPaid = true; 
+
+                    let userData;
+                    if (userHasPaid) {
+                        userData = {
+                            has_access: true,
+                            username: 'paid_user',
+                            sub_until: '2024-12-31',
+                            checks_today: 150
+                        };
+                    } else {
+                        userData = {
+                            has_access: false,
+                            username: 'new_user',
+                            sub_until: null,
+                            checks_today: 0
+                        };
+                    }
+                    resolve(userData);
+                }, 1500);
+            });
+        }
+        
+        // --- APP INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Standard Telegram Web App setup
+            state.tg = window.Telegram.WebApp;
+            state.tg.expand();
+            document.documentElement.setAttribute('data-theme', state.tg.colorScheme);
+            state.tg.onEvent('themeChanged', () => {
+                document.documentElement.setAttribute('data-theme', state.tg.colorScheme);
+            });
+            
+            // Start the main logic flow
+            showView('loading-view');
+            state.currentUser = await simulateFetchUserStatus();
+            renderUIBasedOnAccess();
+        });
+
+        // --- UI RENDERING LOGIC (The updated core logic) ---
+
+        // This function now routes to one of two main views.
+        function renderUIBasedOnAccess() {
+            if (state.currentUser && state.currentUser.has_access) {
+                // User has paid -> show them the main app
+                populateUnlockedDashboard();
+                showView('unlocked-dashboard-view');
+            } else {
+                // User has NOT paid -> show them the pricing/payment page
+                setupPricingView();
+                showView('pricing-view');
+            }
+        }
+        
+        function populateUnlockedDashboard() {
+            document.getElementById('user-username').textContent = state.currentUser.username;
+            document.getElementById('user-expiry').textContent = new Date(state.currentUser.sub_until).toLocaleDateString();
+            document.getElementById('user-checks-today').textContent = state.currentUser.checks_today;
+        }
+
+        function setupPricingView() {
+            // This function just adds the click handler to the button on the pricing page.
+            const contactButton = document.getElementById('contact-admin-btn');
+            contactButton.onclick = () => {
+                state.tg.openTelegramLink(`https://t.me/${state.ADMIN_USERNAME}`);
+            };
+        }
+
+        // Helper function to switch views (unchanged)
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
